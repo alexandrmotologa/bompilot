@@ -539,7 +539,7 @@ export default function RfqMatrixPage() {
       </div>
 
       {/* Desktop Matrix Table */}
-      <section className="hidden overflow-x-auto border border-[#CBD5E1] bg-white md:block">
+      <section className="hidden overflow-x-auto border border-[#CBD5E1] bg-white lg:block">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[#CBD5E1] bg-[#F8FAFC] text-slate-700">
@@ -662,8 +662,8 @@ export default function RfqMatrixPage() {
         </table>
       </section>
 
-      {/* Mobile Stacked Cards (< 768px) */}
-      <section className="space-y-3 md:hidden">
+      {/* Mobile & Tablet Stacked Cards (< 1024px) */}
+      <section className="space-y-3 lg:hidden">
         {filteredLines.map((line) => {
           const bom = bomBySku.get(line.sku);
           const unverified = line.hasUnverifiedAnchors && !line.buyerConfirmed;

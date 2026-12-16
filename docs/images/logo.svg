@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="squircle-clip">
+      <rect x="24" y="24" width="976" height="976" rx="220" />
+    </clipPath>
+
+    <linearGradient id="cobalt-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+
+    <linearGradient id="safety-amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+
+    <linearGradient id="obsidian-body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0b0f19"/>
+    </linearGradient>
+
+    <filter id="subtle-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.14" />
+    </filter>
+  </defs>
+
+  <!-- Luxury White Squircle Container -->
+  <rect x="24" y="24" width="976" height="976" rx="220" fill="#ffffff" stroke="#e2e8f0" stroke-width="6" />
+
+  <g clip-path="url(#squircle-clip)">
+    <g transform="translate(512, 512)" filter="url(#subtle-shadow)">
+
+      <!-- Hexagonal Architectural Gateway -->
+      <polygon points="0,-390 338,-195 338,195 0,390 -338,195 -338,-195"
+        fill="none" stroke="#0f172a" stroke-width="40" stroke-linejoin="round" />
+
+      <polygon points="0,-355 307,-177 307,177 0,355 -307,177 -307,-177"
+        fill="none" stroke="#0284c7" stroke-width="4" opacity="0.42" stroke-dasharray="16, 12" />
+
+      <!-- Watertight Solid Base Silhouette: Oceanic Albatross Cargo Navigator (85% width = -290..290) -->
+      <path d="
+        M 0,-232
+        L 32,-206
+        L 56,-156
+        L 78,-102
+        L 286,-162
+        L 264,-78
+        L 222,-18
+        L 154,28
+        L 86,66
+        L 62,158
+        L 30,248
+        L 0,276
+        L -30,248
+        L -62,158
+        L -86,66
+        L -154,28
+        L -222,-18
+        L -264,-78
+        L -286,-162
+        L -78,-102
+        L -56,-156
+        L -32,-206
+        Z" fill="#0b0f19" />
+
+      <!-- Symmetrical Wing Armor Facets (Left & Right) -->
+      <!-- Outer Upper Wing -->
+      <polygon points="-78,-102 -286,-162 -264,-78 -118,-42" fill="#334155" />
+      <polygon points="78,-102 286,-162 264,-78 118,-42" fill="#1e293b" />
+
+      <!-- Mid Wing Primary Foil -->
+      <polygon points="-118,-42 -264,-78 -222,-18 -96,14" fill="#475569" />
+      <polygon points="118,-42 264,-78 222,-18 96,14" fill="#334155" />
+
+      <!-- Lower Wing Trailing Edge -->
+      <polygon points="-96,14 -222,-18 -154,28 -86,66" fill="#1e293b" />
+      <polygon points="96,14 222,-18 154,28 86,66" fill="#0f172a" />
+
+      <!-- Cobalt Wing Leading-Edge Trim -->
+      <polygon points="-86,-96 -252,-142 -242,-120 -96,-72" fill="url(#cobalt-accent)" opacity="0.88" />
+      <polygon points="86,-96 252,-142 242,-120 96,-72" fill="url(#cobalt-accent)" opacity="0.88" />
+
+      <!-- Torso / Keel Sternum -->
+      <polygon points="0,-118 -78,-102 -86,66 0,34" fill="#1e293b" />
+      <polygon points="0,-118 78,-102 86,66 0,34" fill="#0f172a" />
+      <polygon points="0,34 -86,66 -62,158 0,188" fill="#334155" />
+      <polygon points="0,34 86,66 62,158 0,188" fill="#1e293b" />
+
+      <!-- Tail Stabilizer -->
+      <polygon points="0,188 -62,158 -30,248 0,276" fill="#1e293b" />
+      <polygon points="0,188 62,158 30,248 0,276" fill="#0f172a" />
+
+      <!-- Central Navigation Diamond Core -->
+      <polygon points="0,-46 -32,8 0,68 32,8" fill="url(#cobalt-accent)" />
+      <polygon points="0,-28 -16,8 0,44 16,8" fill="#0b0f19" />
+      <polygon points="0,-14 -8,8 0,26 8,8" fill="url(#safety-amber)" />
+
+      <!-- Head & Brow Crown (Symmetric Low-Poly) -->
+      <polygon points="0,-232 -32,-206 -56,-156 0,-140" fill="#475569" />
+      <polygon points="0,-232 32,-206 56,-156 0,-140" fill="#334155" />
+
+      <!-- Cheek & Orbital Plates -->
+      <polygon points="-56,-156 -78,-102 -28,-112 -22,-142" fill="#334155" />
+      <polygon points="56,-156 78,-102 28,-112 22,-142" fill="#1e293b" />
+
+      <!-- Brow Ridge & Hooked Albatross Beak (Strong Geometric Contrast) -->
+      <polygon points="0,-140 -22,-142 -16,-92 0,-74" fill="#cbd5e1" />
+      <polygon points="0,-140 22,-142 16,-92 0,-74" fill="#94a3b8" />
+      <polygon points="0,-74 -16,-92 -9,-46 0,-36" fill="#ea580c" />
+      <polygon points="0,-74 16,-92 9,-46 0,-36" fill="#c2410c" />
+
+      <!-- Sharp Almond Raptor Eyes (Predator Cant, Zero Cartoon Orbs) -->
+      <polygon points="-46,-150 -20,-138 -24,-128 -48,-138" fill="#0b0f19" />
+      <polygon points="-43,-147 -23,-138 -26,-131 -44,-139" fill="url(#cobalt-accent)" />
+      <polygon points="46,-150 20,-138 24,-128 48,-138" fill="#0b0f19" />
+      <polygon points="43,-147 23,-138 26,-131 44,-139" fill="url(#cobalt-accent)" />
+    </g>
+  </g>
+</svg>

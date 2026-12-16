@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             {NAV_ITEMS.map((item) => {
               const active = pathname === item.href;
               const Icon = item.icon;
@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <span className="hidden border border-[#CBD5E1] bg-white px-2.5 py-1 font-mono-num text-xs text-slate-700 sm:inline-flex">
+            <span className="hidden border border-[#CBD5E1] bg-white px-2.5 py-1 font-mono-num text-xs text-slate-700 lg:inline-flex">
               {syncing
                 ? "Syncing"
                 : persistenceMode === "supabase"
@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="btn-nowrap border border-[#CBD5E1] bg-white p-1.5 text-slate-800 md:hidden"
+              className="btn-nowrap border border-[#CBD5E1] bg-white p-1.5 text-slate-800 lg:hidden"
             >
               {mobileMenuOpen ? <X size={20} /> : <List size={20} />}
             </button>
@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="border-t border-[#CBD5E1] bg-white px-4 py-3 md:hidden"
+            className="border-t border-[#CBD5E1] bg-white px-4 py-3 lg:hidden"
           >
             <div className="grid grid-cols-2 gap-2">
               {NAV_ITEMS.map((item) => {

@@ -184,7 +184,7 @@ export default function OptimizerPage() {
       </div>
 
       {/* Allocation Table (Desktop) */}
-      <section className="hidden overflow-x-auto border border-[#CBD5E1] bg-white md:block">
+      <section className="hidden overflow-x-auto border border-[#CBD5E1] bg-white lg:block">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[#CBD5E1] bg-[#F8FAFC] text-slate-700">
@@ -293,8 +293,8 @@ export default function OptimizerPage() {
         </table>
       </section>
 
-      {/* Mobile Cards (< 768px) */}
-      <section className="space-y-3 md:hidden">
+      {/* Mobile & Tablet Cards (< 1024px) */}
+      <section className="space-y-3 lg:hidden">
         {summary.allocations.map((alloc) => (
           <div key={alloc.sku} className="border border-[#CBD5E1] bg-white p-3.5 text-xs">
             <div className="flex items-start justify-between gap-2 border-b border-[#CBD5E1] pb-2">
@@ -397,8 +397,12 @@ export default function OptimizerPage() {
                   {workspace.awardSignoff.totalAwardSpendEur.toFixed(2)}
                 </p>
                 <p className="font-mono-num text-xs text-slate-700">
-                  {new Date(workspace.awardSignoff.signedAt).toLocaleString("en-GB")} ·{" "}
-                  {workspace.awardSignoff.notes}
+                  {new Date(workspace.awardSignoff.signedAt).toLocaleString("en-GB", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                    timeZone: "UTC",
+                  })}{" "}
+                  UTC · {workspace.awardSignoff.notes}
                 </p>
               </div>
             </div>

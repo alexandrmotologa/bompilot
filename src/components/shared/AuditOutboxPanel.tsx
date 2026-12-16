@@ -59,7 +59,9 @@ export function AuditOutboxPanel() {
                 {new Date(entry.createdAt).toLocaleString("en-GB", {
                   dateStyle: "short",
                   timeStyle: "short",
-                })}
+                  timeZone: "UTC",
+                })}{" "}
+                UTC
               </p>
             </div>
           ))}
