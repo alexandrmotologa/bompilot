@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   CheckCircle,
   ClockCountdown,
@@ -38,8 +39,11 @@ const STRATEGY_OPTIONS: Array<{
 export default function CommandCenterPage() {
   const { workspace, summary, normalizedLines, setStrategy, confirmQuoteLine } =
     useWorkspace();
+  const [selectedExwSku, setSelectedExwSku] = useState<string>("");
 
-  const headline = summary.exwVsDdpHeadline;
+  const comparisons = summary.exwVsDdpComparisons;
+  const headline =
+    comparisons.find((c) => c.sku === selectedExwSku) ?? summary.exwVsDdpHeadline;
   const unverifiedLines = normalizedLines.filter(
     (l) => l.hasUnverifiedAnchors && !l.buyerConfirmed
   );
@@ -65,12 +69,32 @@ export default function CommandCenterPage() {
             </h1>
             {headline && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="btn-nowrap border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 font-mono-num text-xs font-semibold text-slate-900">
-                  {headline.sku}
-                </span>
+                {comparisons.length > 1 ? (
+                  <select
+                    aria-label="Compare EXW vs DDP SKU"
+                    value={headline.sku}
+                    onChange={(e) => setSelectedExwSku(e.target.value)}
+                    className="border border-[#64748B] bg-white px-2 py-0.5 font-mono-num text-xs font-semibold text-slate-900"
+                  >
+                    {comparisons.map((c) => (
+                      <option key={c.sku} value={c.sku}>
+                        {c.sku}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="btn-nowrap border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 font-mono-num text-xs font-semibold text-slate-900">
+                    {headline.sku}
+                  </span>
+                )}
                 <span className="btn-nowrap border border-[#EA580C] bg-[#FFEDD5] px-2 py-0.5 font-mono-num text-xs font-semibold text-[#9A3412]">
-                  +{headline.exwAdderPct.toFixed(1)}% EXW adder
+                  +{headline.exwLogisticsDutyPct.toFixed(1)}% EXW freight/duty
                 </span>
+                {headline.exwMoqCarryEur > 0 && (
+                  <span className="btn-nowrap border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 font-mono-num text-xs font-semibold text-slate-800">
+                    +EUR {headline.exwMoqCarryEur.toFixed(2)} MOQ carry
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -121,18 +145,34 @@ export default function CommandCenterPage() {
                         )}%`,
                       }}
                       className="bg-slate-800"
+                      title={`Quoted Face: EUR ${headline.exwFaceUnitEur.toFixed(2)}`}
                     />
                     <div
                       style={{
                         width: `${Math.max(
                           0,
-                          ((headline.exwLandedUnitEur - headline.exwFaceUnitEur) /
+                          (headline.exwLogisticsDutyEur /
                             Math.max(headline.exwLandedUnitEur, headline.ddpLandedUnitEur)) *
                             100
                         )}%`,
                       }}
                       className="bg-[#EA580C]"
+                      title={`EXW Freight & Duty: +EUR ${headline.exwLogisticsDutyEur.toFixed(2)}`}
                     />
+                    {headline.exwMoqCarryEur > 0 && (
+                      <div
+                        style={{
+                          width: `${Math.max(
+                            0,
+                            (headline.exwMoqCarryEur /
+                              Math.max(headline.exwLandedUnitEur, headline.ddpLandedUnitEur)) *
+                              100
+                          )}%`,
+                        }}
+                        className="bg-amber-600"
+                        title={`MOQ Carry: +EUR ${headline.exwMoqCarryEur.toFixed(2)}`}
+                      />
+                    )}
                   </div>
                 </div>
 

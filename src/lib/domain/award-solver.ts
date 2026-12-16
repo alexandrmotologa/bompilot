@@ -151,9 +151,15 @@ function solveSkuAllocation(
     };
   }
 
-  const secondaryCandidates = byLowestCost.filter(
-    (c) => c.quoteId !== primaryFull.quoteId
-  );
+  // Prefer ON_TIME secondary candidates before LATE_RISK ones, then lowest effective unit cost
+  const secondaryCandidates = [...byLowestCost]
+    .filter((c) => c.quoteId !== primaryFull.quoteId)
+    .sort((a, b) => {
+      const aLate = a.daysLate > 0 ? 1 : 0;
+      const bLate = b.daysLate > 0 ? 1 : 0;
+      if (aLate !== bLate) return aLate - bLate;
+      return a.effectiveUnitCostEur - b.effectiveUnitCostEur;
+    });
   if (secondaryCandidates.length === 0) {
     const slice = toSlice(primaryFull, 100, bomItem.requiredQty);
     return {
@@ -243,12 +249,11 @@ function solveSkuAllocation(
   };
 }
 
-export function findHeadlineExwVsDdpComparison(
+export function buildExwVsDdpComparisons(
   bomItems: BomItem[],
   normalizedBySku: Map<string, NormalizedQuoteLine[]>
-): ExwVsDdpComparison | null {
-  let bestMatch: ExwVsDdpComparison | null = null;
-  let maxSwingScore = -Infinity;
+): ExwVsDdpComparison[] {
+  const scored: Array<{ score: number; item: ExwVsDdpComparison }> = [];
 
   for (const item of bomItems) {
     const lines = (normalizedBySku.get(item.sku) ?? []).filter((l) => l.uomOk);
@@ -263,6 +268,17 @@ export function findHeadlineExwVsDdpComparison(
       (a, b) => a.effectiveUnitCostEur - b.effectiveUnitCostEur
     )[0];
 
+    const exwLogisticsDutyEur =
+      cheapestExwFace.freightPerUnitEur +
+      cheapestExwFace.insurancePerUnitEur +
+      cheapestExwFace.clearancePerUnitEur +
+      cheapestExwFace.dutyPerUnitEur;
+    const exwMoqCarryEur = cheapestExwFace.moqCarryPerRequiredUnitEur;
+    const exwLogisticsDutyPct =
+      cheapestExwFace.quotedFacePerBaseUnitEur > 0
+        ? (exwLogisticsDutyEur / cheapestExwFace.quotedFacePerBaseUnitEur) * 100
+        : 0;
+
     const deltaEurPerUnit =
       cheapestExwFace.effectiveUnitCostEur - cheapestDdp.effectiveUnitCostEur;
     const deltaPct =
@@ -273,29 +289,43 @@ export function findHeadlineExwVsDdpComparison(
       cheapestExwFace.quotedFacePerBaseUnitEur <= cheapestDdp.quotedFacePerBaseUnitEur &&
       deltaEurPerUnit > 0;
 
+    // Prioritize pure Incoterms swings (where EXW flips from cheaper face to costlier landed without MOQ distortion)
+    const pureIncotermFlip =
+      exwActuallyMoreExpensive && exwMoqCarryEur === 0 ? 2000 : 0;
     const score =
+      pureIncotermFlip +
       (exwActuallyMoreExpensive ? 1000 : 0) +
       Math.abs(deltaEurPerUnit * item.requiredQty);
 
-    if (score > maxSwingScore) {
-      maxSwingScore = score;
-      bestMatch = {
+    scored.push({
+      score,
+      item: {
         sku: item.sku,
         name: item.name,
         exwVendor: cheapestExwFace.vendorName,
         exwFaceUnitEur: cheapestExwFace.quotedFacePerBaseUnitEur,
         exwLandedUnitEur: cheapestExwFace.effectiveUnitCostEur,
+        exwLogisticsDutyEur,
+        exwMoqCarryEur,
+        exwLogisticsDutyPct,
         exwAdderPct: cheapestExwFace.hiddenAdderPct,
         ddpVendor: cheapestDdp.vendorName,
         ddpLandedUnitEur: cheapestDdp.effectiveUnitCostEur,
         deltaEurPerUnit,
         deltaPct,
         exwActuallyMoreExpensive,
-      };
-    }
+      },
+    });
   }
 
-  return bestMatch;
+  return scored.sort((a, b) => b.score - a.score).map((entry) => entry.item);
+}
+
+export function findHeadlineExwVsDdpComparison(
+  bomItems: BomItem[],
+  normalizedBySku: Map<string, NormalizedQuoteLine[]>
+): ExwVsDdpComparison | null {
+  return buildExwVsDdpComparisons(bomItems, normalizedBySku)[0] ?? null;
 }
 
 export function solveWorkspaceProcurement(params: {
@@ -375,6 +405,11 @@ export function solveWorkspaceProcurement(params: {
     (l) => l.hasUnverifiedAnchors && !l.buyerConfirmed
   ).length;
 
+  const exwVsDdpComparisons = buildExwVsDdpComparisons(
+    params.bomItems,
+    activeRun.normalizedMap
+  );
+
   return {
     summary: {
       strategy: params.strategy,
@@ -391,10 +426,8 @@ export function solveWorkspaceProcurement(params: {
       singleSourceRiskPct,
       unverifiedLineCount,
       allocations: activeRun.allocations,
-      exwVsDdpHeadline: findHeadlineExwVsDdpComparison(
-        params.bomItems,
-        activeRun.normalizedMap
-      ),
+      exwVsDdpHeadline: exwVsDdpComparisons[0] ?? null,
+      exwVsDdpComparisons,
     },
     normalizedLines: activeRun.allNorm,
   };

@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowCounterClockwise,
+  CaretDown,
+  CaretUp,
   CheckCircle,
   Eye,
   FileArrowUp,
   MagnifyingGlass,
+  Plus,
   Trash,
   X,
 } from "@phosphor-icons/react";
 import { ActionLoader } from "@/components/shared/ActionLoader";
 import { CostBreakdownBar } from "@/components/shared/CostBreakdownBar";
 import { HitlBadge } from "@/components/shared/HitlBadge";
-import type { IncotermCode, NormalizedQuoteLine } from "@/lib/domain/types";
+import type { CriticalityTier, IncotermCode, NormalizedQuoteLine } from "@/lib/domain/types";
 import { useWorkspace } from "@/lib/storage/store";
 
 export default function RfqMatrixPage() {
@@ -24,16 +27,26 @@ export default function RfqMatrixPage() {
     addParsedQuote,
     removeQuote,
     confirmQuoteLine,
+    updateBomItem,
+    addBomItem,
     resetWorkspace,
     pushToast,
   } = useWorkspace();
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [vendorName, setVendorName] = useState("");
   const [vendorCountry, setVendorCountry] = useState("");
   const [quoteRef, setQuoteRef] = useState("");
   const [rawText, setRawText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [parsing, setParsing] = useState(false);
+
+  const [bomOpen, setBomOpen] = useState(false);
+  const [newSku, setNewSku] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newQty, setNewQty] = useState("200");
+  const [newWeight, setNewWeight] = useState("0.5");
+  const [newTier, setNewTier] = useState<CriticalityTier>("A");
 
   const [search, setSearch] = useState("");
   const [filterMode, setFilterMode] = useState<
@@ -148,6 +161,9 @@ export default function RfqMatrixPage() {
       setQuoteRef("");
       setRawText("");
       setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     } catch {
       pushToast({
         tone: "error",
@@ -156,6 +172,33 @@ export default function RfqMatrixPage() {
       });
     } finally {
       setParsing(false);
+    }
+  }
+
+  function handleAddBomLine(e: React.FormEvent) {
+    e.preventDefault();
+    const qty = Number.parseInt(newQty, 10);
+    const weight = Number.parseFloat(newWeight);
+    if (!newSku.trim() || !newName.trim() || !Number.isFinite(qty) || qty <= 0) {
+      pushToast({
+        tone: "warning",
+        title: "Invalid BOM line",
+        detail: "Provide SKU, part name, and a positive required quantity.",
+      });
+      return;
+    }
+    const ok = addBomItem({
+      sku: newSku.trim().toUpperCase(),
+      name: newName.trim(),
+      hsCode: "7616.99",
+      requiredQty: qty,
+      baseUnit: "pcs",
+      unitWeightKg: Number.isFinite(weight) && weight >= 0 ? weight : 0.2,
+      tier: newTier,
+    });
+    if (ok) {
+      setNewSku("");
+      setNewName("");
     }
   }
 
@@ -242,6 +285,7 @@ export default function RfqMatrixPage() {
                 Quote File (PDF, CSV, TSV, TXT, MD up to 4 MB)
               </label>
               <input
+                ref={fileInputRef}
                 id="quote-file"
                 type="file"
                 accept=".pdf,.csv,.tsv,.txt,.md"
@@ -307,6 +351,146 @@ export default function RfqMatrixPage() {
         {parsing && (
           <div className="mt-4">
             <ActionLoader label="Extracting quote lines and computing landed EUR costs..." rows={3} />
+          </div>
+        )}
+      </section>
+
+      {/* Collapsible Target BOM Schedule Editor */}
+      <section className="border border-[#CBD5E1] bg-white p-4">
+        <button
+          type="button"
+          aria-expanded={bomOpen}
+          onClick={() => setBomOpen((v) => !v)}
+          className="flex w-full items-center justify-between gap-3 text-left"
+        >
+          <span className="font-heading text-base font-bold text-slate-900">
+            Target BOM Schedule ({workspace.bomItems.length} SKUs)
+          </span>
+          <span className="btn-nowrap inline-flex items-center gap-1 border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-slate-800">
+            {bomOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
+            <span>{bomOpen ? "Hide BOM" : "Edit Quantities & SKUs"}</span>
+          </span>
+        </button>
+
+        {bomOpen && (
+          <div className="mt-4 space-y-4 border-t border-[#CBD5E1] pt-4">
+            <form onSubmit={handleAddBomLine} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+              <div className="space-y-1 sm:col-span-3">
+                <label htmlFor="new-bom-sku" className="block text-[11px] font-semibold text-slate-800">
+                  SKU Code
+                </label>
+                <input
+                  id="new-bom-sku"
+                  type="text"
+                  value={newSku}
+                  onChange={(e) => setNewSku(e.target.value)}
+                  placeholder="VALVE-SS316-13"
+                  className="w-full border border-[#64748B] bg-white px-2.5 py-1.5 font-mono-num text-xs text-slate-900"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-4">
+                <label htmlFor="new-bom-name" className="block text-[11px] font-semibold text-slate-800">
+                  Part Description
+                </label>
+                <input
+                  id="new-bom-name"
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="SS316 Check Valve"
+                  className="w-full border border-[#64748B] bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <label htmlFor="new-bom-qty" className="block text-[11px] font-semibold text-slate-800">
+                  Qty (pcs)
+                </label>
+                <input
+                  id="new-bom-qty"
+                  type="number"
+                  min={1}
+                  value={newQty}
+                  onChange={(e) => setNewQty(e.target.value)}
+                  className="w-full border border-[#64748B] bg-white px-2.5 py-1.5 font-mono-num text-xs text-slate-900"
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-1">
+                <label htmlFor="new-bom-weight" className="block text-[11px] font-semibold text-slate-800">
+                  kg/u
+                </label>
+                <input
+                  id="new-bom-weight"
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  value={newWeight}
+                  onChange={(e) => setNewWeight(e.target.value)}
+                  className="w-full border border-[#64748B] bg-white px-2 py-1.5 font-mono-num text-xs text-slate-900"
+                />
+              </div>
+              <div className="flex items-end gap-2 sm:col-span-2">
+                <select
+                  aria-label="New BOM SKU tier"
+                  value={newTier}
+                  onChange={(e) => setNewTier(e.target.value as CriticalityTier)}
+                  className="border border-[#64748B] bg-white px-2 py-1.5 font-mono-num text-xs text-slate-900"
+                >
+                  <option value="A">Tier A</option>
+                  <option value="B">Tier B</option>
+                  <option value="C">Tier C</option>
+                </select>
+                <button
+                  type="submit"
+                  className="btn-nowrap btn-tactile inline-flex flex-1 items-center justify-center gap-1 border border-[#0369A1] bg-[#0369A1] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#075985]"
+                >
+                  <Plus size={13} weight="bold" />
+                  <span>Add</span>
+                </button>
+              </div>
+            </form>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {workspace.bomItems.map((item) => (
+                <div
+                  key={item.sku}
+                  className="flex items-center justify-between gap-2 border border-[#CBD5E1] bg-[#F8FAFC] p-2.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-mono-num font-bold text-slate-900">
+                      {item.sku}
+                    </p>
+                    <p className="truncate text-[11px] text-slate-600">{item.name}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <input
+                      aria-label={`Required quantity for ${item.sku}`}
+                      type="number"
+                      min={1}
+                      value={item.requiredQty}
+                      onChange={(e) => {
+                        const val = Number.parseInt(e.target.value, 10);
+                        if (Number.isFinite(val) && val > 0) {
+                          updateBomItem(item.sku, { requiredQty: val });
+                        }
+                      }}
+                      className="w-16 border border-[#64748B] bg-white px-1.5 py-1 font-mono-num text-xs text-slate-900"
+                    />
+                    <select
+                      aria-label={`Criticality tier for ${item.sku}`}
+                      value={item.tier}
+                      onChange={(e) =>
+                        updateBomItem(item.sku, { tier: e.target.value as CriticalityTier })
+                      }
+                      className="border border-[#64748B] bg-white px-1.5 py-1 font-mono-num text-xs text-slate-900"
+                    >
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                    </select>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </section>

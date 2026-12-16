@@ -191,7 +191,7 @@ export default function OptimizerPage() {
               <th className="px-3 py-2.5 font-semibold">SKU & Tier</th>
               <th className="px-3 py-2.5 font-semibold">Demand</th>
               <th className="px-3 py-2.5 font-semibold">Vendor Split Allocation</th>
-              <th className="px-3 py-2.5 font-semibold">Blended Landed</th>
+              <th className="px-3 py-2.5 font-semibold">Effective Unit (EUR)</th>
               <th className="px-3 py-2.5 font-semibold">SKU Spend</th>
               <th className="px-3 py-2.5 font-semibold">SLA & Status</th>
             </tr>
@@ -249,7 +249,14 @@ export default function OptimizerPage() {
                 </td>
 
                 <td className="px-3 py-3 font-mono-num font-semibold text-slate-900">
-                  EUR {alloc.blendedLandedUnitEur.toFixed(2)}
+                  <p>EUR {alloc.blendedLandedUnitEur.toFixed(2)}</p>
+                  {alloc.slices.some((s) => s.surplusUnits > 0) && (
+                    <p className="mt-0.5 text-[11px] font-normal text-[#C2410C]">
+                      Incl. MOQ surplus (+
+                      {alloc.slices.reduce((acc, s) => acc + s.surplusUnits, 0)}{" "}
+                      {alloc.baseUnit})
+                    </p>
+                  )}
                 </td>
 
                 <td className="px-3 py-3 font-mono-num font-bold text-slate-900">
@@ -297,9 +304,20 @@ export default function OptimizerPage() {
                 </p>
                 <p className="text-slate-600">{alloc.name}</p>
               </div>
-              <span className="font-mono-num font-bold text-slate-900">
-                EUR {alloc.totalSkuSpendEur.toFixed(2)}
-              </span>
+              <div className="shrink-0 whitespace-nowrap text-right font-mono-num">
+                <p className="font-bold text-slate-900">
+                  EUR {alloc.totalSkuSpendEur.toFixed(2)}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  EUR {alloc.blendedLandedUnitEur.toFixed(2)}/{alloc.baseUnit}
+                </p>
+                {alloc.slices.some((s) => s.surplusUnits > 0) && (
+                  <p className="text-[10px] text-[#C2410C]">
+                    +MOQ surplus ({alloc.slices.reduce((acc, s) => acc + s.surplusUnits, 0)}{" "}
+                    {alloc.baseUnit})
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="mt-2 space-y-1 font-mono-num">
@@ -308,6 +326,27 @@ export default function OptimizerPage() {
                   {s.sharePct}% {s.vendorName} ({s.incoterm}) · {s.orderedQty} {alloc.baseUnit}
                 </p>
               ))}
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#CBD5E1] pt-2 font-mono-num">
+              <span
+                className={`btn-nowrap border px-2 py-0.5 text-[11px] font-semibold ${
+                  alloc.worstDaysLate > 0
+                    ? "border-[#EA580C] bg-[#FFEDD5] text-[#9A3412]"
+                    : "border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]"
+                }`}
+              >
+                {alloc.worstDaysLate > 0 ? `LATE +${alloc.worstDaysLate}d` : "ON TIME"}
+              </span>
+              {alloc.diagnostic !== "NONE" && (
+                <span className="btn-nowrap border border-[#EA580C] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#C2410C]">
+                  {alloc.diagnostic === "SINGLE_SOURCE_EXCEPTION"
+                    ? "Single-Source Risk"
+                    : alloc.diagnostic === "PREMIUM_CAP_EXCEEDED"
+                      ? "Cap Exceeded"
+                      : alloc.diagnostic}
+                </span>
+              )}
             </div>
           </div>
         ))}

@@ -156,6 +156,9 @@ export interface ExwVsDdpComparison {
   exwVendor: string;
   exwFaceUnitEur: number;
   exwLandedUnitEur: number;
+  exwLogisticsDutyEur: number;
+  exwMoqCarryEur: number;
+  exwLogisticsDutyPct: number;
   exwAdderPct: number;
   ddpVendor: string;
   ddpLandedUnitEur: number;
@@ -180,6 +183,7 @@ export interface SolverSummary {
   unverifiedLineCount: number;
   allocations: SkuAllocation[];
   exwVsDdpHeadline: ExwVsDdpComparison | null;
+  exwVsDdpComparisons: ExwVsDdpComparison[];
 }
 
 export interface AwardSignOff {

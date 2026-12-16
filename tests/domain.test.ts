@@ -244,4 +244,88 @@ describe("Split-Award Solver Strategies", () => {
     expect(res.summary.allocations[0].diagnostic).toBe("SINGLE_SOURCE_EXCEPTION");
     expect(res.summary.singleSourceRiskPct).toBe(100);
   });
+
+  it("prefers ON_TIME secondary vendor over LATE_RISK secondary within premium cap and separates logistics vs MOQ", () => {
+    const bom: BomItem[] = [
+      {
+        sku: "ENC-TEST-01",
+        name: "Test Enclosure",
+        hsCode: "7616.99",
+        requiredQty: 200,
+        baseUnit: "pcs",
+        unitWeightKg: 1.0,
+        tier: "A",
+      },
+    ];
+
+    const makeQ = (
+      id: string,
+      vendorName: string,
+      price: number,
+      leadDays: number
+    ): SupplierQuote => ({
+      id,
+      vendorName,
+      vendorCountry: "DE",
+      quoteRef: id,
+      rawText: `ENC-TEST-01 EUR ${price.toFixed(2)} DDP MOQ 50 Lead ${leadDays}`,
+      extractionSource: "deterministic",
+      extractionProvider: "deterministic",
+      createdAt: "2026-12-16T00:00:00.000Z",
+      lines: [
+        anchorQuoteLine(`ENC-TEST-01 EUR ${price.toFixed(2)} DDP MOQ 50 Lead ${leadDays}`, {
+          id: `${id}-l1`,
+          sku: "ENC-TEST-01",
+          description: "Test Enclosure",
+          quotedPrice: price,
+          currency: "EUR",
+          quoteUnit: "pcs",
+          packSize: 1,
+          incoterm: "DDP",
+          incotermConfirmed: true,
+          moqBaseUnits: 50,
+          leadTimeBusinessDays: leadDays,
+          buyerConfirmed: true,
+        }),
+      ],
+    });
+
+    const quotes = [
+      makeQ("q1", "Primary Fast", 10.0, 8),
+      makeQ("q2", "Secondary Late Cheap", 10.2, 25),
+      makeQ("q3", "Secondary OnTime", 10.5, 10),
+    ];
+
+    const res = solveWorkspaceProcurement({
+      bomItems: bom,
+      quotes,
+      rules: DEFAULT_RULES,
+      strategy: "RESILIENT_SPLIT",
+      premiumCapPct: 8,
+      orderDate: "2026-12-16",
+      needByDate: "2027-01-22",
+      includeSurplusCredit: false,
+    });
+
+    expect(res.summary.allocations[0].slices).toHaveLength(2);
+    expect(res.summary.allocations[0].slices[1].vendorName).toBe("Secondary OnTime");
+    expect(res.summary.allocations[0].worstDaysLate).toBe(0);
+
+    const seed = createSeedWorkspaceState();
+    const seedSolved = solveWorkspaceProcurement({
+      bomItems: seed.bomItems,
+      quotes: seed.quotes,
+      rules: seed.rules,
+      strategy: "RESILIENT_SPLIT",
+      premiumCapPct: 8,
+      orderDate: seed.orderDate,
+      needByDate: seed.needByDate,
+      includeSurplusCredit: false,
+    });
+
+    expect(seedSolved.summary.exwVsDdpHeadline?.sku).toBe("ENC-AL6061-01");
+    expect(seedSolved.summary.exwVsDdpHeadline?.exwMoqCarryEur).toBe(0);
+    expect(seedSolved.summary.exwVsDdpHeadline?.exwLogisticsDutyEur).toBeGreaterThan(2);
+    expect(seedSolved.summary.exwVsDdpComparisons.length).toBeGreaterThanOrEqual(2);
+  });
 });

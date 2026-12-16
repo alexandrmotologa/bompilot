@@ -3,6 +3,7 @@ import { createSeedWorkspaceState } from "@/lib/domain/seed";
 import {
   isSupabaseConfigured,
   loadWorkspaceFromSupabase,
+  resetWorkspaceInSupabase,
   saveWorkspaceToSupabase,
 } from "@/lib/storage/supabase-server";
 import { WorkspaceStateSchema } from "@/lib/storage/workspace-schema";
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
 
   if (reset) {
     const seed = createSeedWorkspaceState(workspaceId);
-    await saveWorkspaceToSupabase(seed);
+    await resetWorkspaceInSupabase(seed);
     return NextResponse.json({ source: "supabase", workspace: seed });
   }
 

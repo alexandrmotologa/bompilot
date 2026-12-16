@@ -13,6 +13,7 @@ import { solveWorkspaceProcurement } from "@/lib/domain/award-solver";
 import { createSeedWorkspaceState } from "@/lib/domain/seed";
 import type {
   AllocationStrategy,
+  BomItem,
   IncotermCode,
   NormalizedQuoteLine,
   RulesConfig,
@@ -57,8 +58,9 @@ interface WorkspaceContextValue {
   confirmQuoteLine: (quoteId: string, lineId: string, incoterm?: IncotermCode) => void;
   addParsedQuote: (quote: SupplierQuote, note?: string) => void;
   removeQuote: (quoteId: string) => void;
-  updateRules: (rules: RulesConfig) => void;
-  updateDates: (orderDate: string, needByDate: string) => void;
+  updateRulesAndDates: (rules: RulesConfig, orderDate: string, needByDate: string) => void;
+  updateBomItem: (sku: string, patch: Partial<Pick<BomItem, "requiredQty" | "tier" | "unitWeightKg">>) => void;
+  addBomItem: (item: BomItem) => boolean;
   signOffAward: (buyerName: string, notes: string) => boolean;
   dispatchOutboxWebhook: (eventName: string) => Promise<void>;
   resetWorkspace: () => Promise<void>;
@@ -306,19 +308,21 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [updateWorkspace, pushToast]
   );
 
-  const updateRules = useCallback(
-    (rules: RulesConfig) => {
+  const updateRulesAndDates = useCallback(
+    (rules: RulesConfig, orderDate: string, needByDate: string) => {
       updateWorkspace((prev) => ({
         ...prev,
         rules,
+        orderDate,
+        needByDate,
         awardSignoff: null,
         auditLog: [
           {
             id: `aud-${Date.now()}`,
             actor: "Operations Lead",
-            action: "RULES_UPDATED",
+            action: "RULES_AND_SLA_UPDATED",
             targetId: "rules",
-            summary: "Updated FX rates, Incoterms freight/clearance tables, or HS duty rates.",
+            summary: `Updated FX, Incoterms, HS duty rules, and SLA window (${orderDate} to ${needByDate}).`,
             createdAt: new Date().toISOString(),
           },
           ...prev.auditLog.slice(0, 39),
@@ -326,23 +330,83 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       }));
       pushToast({
         tone: "success",
-        title: "Landed-cost rules updated",
-        detail: "All matrix prices and allocations recalculated.",
+        title: "Rules and SLA dates updated",
+        detail: "All matrix prices, SLA checks, and split allocations recalculated.",
       });
     },
     [updateWorkspace, pushToast]
   );
 
-  const updateDates = useCallback(
-    (orderDate: string, needByDate: string) => {
+  const updateBomItem = useCallback(
+    (
+      sku: string,
+      patch: Partial<Pick<BomItem, "requiredQty" | "tier" | "unitWeightKg">>
+    ) => {
       updateWorkspace((prev) => ({
         ...prev,
-        orderDate,
-        needByDate,
         awardSignoff: null,
+        bomItems: prev.bomItems.map((item) => {
+          if (item.sku !== sku) return item;
+          return {
+            ...item,
+            requiredQty:
+              patch.requiredQty !== undefined && Number.isFinite(patch.requiredQty) && patch.requiredQty > 0
+                ? Math.round(patch.requiredQty)
+                : item.requiredQty,
+            tier: patch.tier ?? item.tier,
+            unitWeightKg:
+              patch.unitWeightKg !== undefined && Number.isFinite(patch.unitWeightKg) && patch.unitWeightKg >= 0
+                ? patch.unitWeightKg
+                : item.unitWeightKg,
+          };
+        }),
       }));
     },
     [updateWorkspace]
+  );
+
+  const addBomItem = useCallback(
+    (item: BomItem): boolean => {
+      const normalizedSku = item.sku.trim().toUpperCase();
+      if (!normalizedSku || workspace.bomItems.length >= 150) {
+        pushToast({
+          tone: "error",
+          title: "Cannot add BOM line",
+          detail: "SKU is required and BOM is limited to 150 lines.",
+        });
+        return false;
+      }
+      if (workspace.bomItems.some((b) => b.sku.toUpperCase() === normalizedSku)) {
+        pushToast({
+          tone: "warning",
+          title: "Duplicate SKU",
+          detail: `${normalizedSku} is already in the target BOM.`,
+        });
+        return false;
+      }
+      updateWorkspace((prev) => ({
+        ...prev,
+        awardSignoff: null,
+        bomItems: [{ ...item, sku: normalizedSku }, ...prev.bomItems],
+        auditLog: [
+          {
+            id: `aud-${Date.now()}`,
+            actor: "Procurement Lead",
+            action: "BOM_LINE_ADDED",
+            targetId: normalizedSku,
+            summary: `Added BOM item ${normalizedSku} (${item.requiredQty} ${item.baseUnit}, Tier ${item.tier}).`,
+            createdAt: new Date().toISOString(),
+          },
+          ...prev.auditLog.slice(0, 39),
+        ],
+      }));
+      pushToast({
+        tone: "success",
+        title: `Added ${normalizedSku} to target BOM`,
+      });
+      return true;
+    },
+    [workspace.bomItems, updateWorkspace, pushToast]
   );
 
   const signOffAward = useCallback(
@@ -490,7 +554,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   );
 
   const resetWorkspace = useCallback(async () => {
-    const seed = clearLocalWorkspace();
+    const seed = clearLocalWorkspace(workspace.workspaceId);
     setWorkspace(seed);
     try {
       await fetch(
@@ -505,7 +569,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       title: "Workspace reset to 12-SKU industrial baseline",
       detail: "Restored 4 supplier quotes and default Incoterms/FX rules.",
     });
-  }, [pushToast]);
+  }, [workspace.workspaceId, pushToast]);
 
   const value: WorkspaceContextValue = {
     workspace,
@@ -525,8 +589,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     confirmQuoteLine,
     addParsedQuote,
     removeQuote,
-    updateRules,
-    updateDates,
+    updateRulesAndDates,
+    updateBomItem,
+    addBomItem,
     signOffAward,
     dispatchOutboxWebhook,
     resetWorkspace,

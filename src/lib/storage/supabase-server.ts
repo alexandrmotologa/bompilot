@@ -129,6 +129,32 @@ export async function loadWorkspaceFromSupabase(
   };
 }
 
+export async function resetWorkspaceInSupabase(
+  state: WorkspaceState
+): Promise<boolean> {
+  const env = getSupabaseEnv();
+  if (!env) return false;
+
+  const headers = buildHeaders(env);
+  const wsParam = encodeURIComponent(state.workspaceId);
+  await Promise.all([
+    fetch(`${env.url}/rest/v1/bompilot_quotes?workspace_id=eq.${wsParam}`, {
+      method: "DELETE",
+      headers,
+    }),
+    fetch(`${env.url}/rest/v1/bompilot_audit_log?workspace_id=eq.${wsParam}`, {
+      method: "DELETE",
+      headers,
+    }),
+    fetch(`${env.url}/rest/v1/bompilot_outbox?workspace_id=eq.${wsParam}`, {
+      method: "DELETE",
+      headers,
+    }),
+  ]);
+
+  return saveWorkspaceToSupabase(state);
+}
+
 export async function saveWorkspaceToSupabase(
   state: WorkspaceState
 ): Promise<boolean> {

@@ -10,7 +10,7 @@ const INCOTERM_CODES: IncotermCode[] = ["EXW", "FOB", "CIF", "DDP"];
 const CURRENCY_CODES: CurrencyCode[] = ["USD", "GBP", "CNY", "TRY", "PLN"];
 
 export default function RulesPage() {
-  const { workspace, normalizedLines, updateRules, updateDates, pushToast } =
+  const { workspace, normalizedLines, updateRulesAndDates, pushToast } =
     useWorkspace();
 
   return (
@@ -21,8 +21,7 @@ export default function RulesPage() {
       initialNeedByDate={workspace.needByDate}
       bomItems={workspace.bomItems}
       normalizedLines={normalizedLines}
-      updateRules={updateRules}
-      updateDates={updateDates}
+      updateRulesAndDates={updateRulesAndDates}
       pushToast={pushToast}
     />
   );
@@ -34,8 +33,7 @@ function RulesForm({
   initialNeedByDate,
   bomItems,
   normalizedLines,
-  updateRules,
-  updateDates,
+  updateRulesAndDates,
   pushToast,
 }: {
   initialRules: RulesConfig;
@@ -43,8 +41,7 @@ function RulesForm({
   initialNeedByDate: string;
   bomItems: ReturnType<typeof useWorkspace>["workspace"]["bomItems"];
   normalizedLines: ReturnType<typeof useWorkspace>["normalizedLines"];
-  updateRules: ReturnType<typeof useWorkspace>["updateRules"];
-  updateDates: ReturnType<typeof useWorkspace>["updateDates"];
+  updateRulesAndDates: ReturnType<typeof useWorkspace>["updateRulesAndDates"];
   pushToast: ReturnType<typeof useWorkspace>["pushToast"];
 }) {
   const [draftRules, setDraftRules] = useState<RulesConfig>(() =>
@@ -55,6 +52,14 @@ function RulesForm({
 
   function handleSaveRules(e: React.FormEvent) {
     e.preventDefault();
+    if (!orderDate || !needByDate || needByDate < orderDate) {
+      pushToast({
+        tone: "error",
+        title: "Invalid SLA date window",
+        detail: "Target Need-By Date must be on or after the PO Issue Date.",
+      });
+      return;
+    }
     for (const curr of CURRENCY_CODES) {
       if (!Number.isFinite(draftRules.fxToEur[curr]) || draftRules.fxToEur[curr] <= 0) {
         pushToast({
@@ -65,8 +70,7 @@ function RulesForm({
         return;
       }
     }
-    updateRules(draftRules);
-    updateDates(orderDate, needByDate);
+    updateRulesAndDates(draftRules, orderDate, needByDate);
   }
 
   function handleExportMatrixCsv() {
