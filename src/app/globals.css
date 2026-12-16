@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  --bp-canvas: #F1F5F9;
+  --bp-surface: #FFFFFF;
+  --bp-surface-alt: #F8FAFC;
+  --bp-grid: rgba(203, 213, 225, 0.55);
+  --bp-border: #CBD5E1;
+  --bp-border-strong: #94A3B8;
+  --bp-ink: #0F172A;
+  --bp-ink-muted: #475569;
+  --bp-cobalt: #0284C7;
+  --bp-cobalt-dark: #0369A1;
+  --bp-cobalt-tint: #E0F2FE;
+  --bp-orange: #EA580C;
+  --bp-orange-dark: #C2410C;
+  --bp-orange-tint: #FFEDD5;
+  --bp-emerald: #047857;
+  --bp-emerald-tint: #D1FAE5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bp-canvas);
+  color: var(--bp-ink);
+  font-family: var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible 1px Industrial Blueprint engineering grid */
+.bp-grid-bg {
+  background-color: #F1F5F9;
+  background-image:
+    linear-gradient(to right, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.45) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.font-heading {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-ibm-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: #0284C7;
+  color: #FFFFFF;
+}
+
+/* Enforce zero text-wrapping on buttons, tabs, badges, and triggers */
+.btn-nowrap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Tactile active push */
+.btn-tactile {
+  transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* Focus ring matching Blueprint Cobalt */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0284C7;
+  outline-offset: 2px;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-block {
+    display: block !important;
+  }
+}
