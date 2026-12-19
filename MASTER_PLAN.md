@@ -2,7 +2,7 @@
 
 > Wholesale & manufacturing RFQ-to-Landed-Cost normalizer, unit/Incoterms solver, and multi-supplier BOM allocation optimizer.
 > Target positioning: Applied AI Engineer, Supply Chain & Operations Automation Architect, Full-Stack Systems Engineer.
-> Ecosystem synergy: Dedicated to **pre-PO material Bill of Materials (BOM) quoting, Incoterms landed-cost normalization, and split-supplier procurement** with 0% overlap against `brief2scope` (agency service scoping) and `reconcileai` (post-PO invoice matching).
+> Ecosystem synergy: Dedicated to **pre-PO material Bill of Materials (BOM) quoting, Incoterms landed-cost normalization, and split-supplier procurement** with 0% overlap against [brief2scope](https://github.com/alexandrmotologa/brief2scope) (agency service scoping) and [reconcileai](https://github.com/alexandrmotologa/reconcileai) (post-PO invoice matching).
 
 ## 1. Executive Summary and Strategic Positioning
 
@@ -12,14 +12,12 @@ Procurement managers in manufacturing, hardware, and wholesale distribution coll
 2. **Hidden Incoterms freight and customs adders:** Comparing an `EXW` (Ex Works) unit price directly against a `DDP` (Delivered Duty Paid) quote hides 18% to 35% in freight, insurance, and import duties, leading buyers to award the wrong vendor.
 3. **MOQ breaks and single-source exposure:** Manually balancing Minimum Order Quantities (MOQ), volume price breaks, and lead-time SLAs against production start dates risks either excess inventory or factory line stoppages.
 
-### 1.2 Ecosystem Audit Across `B:\workgit` (0% Overlap)
-An audit of the repositories in `B:\workgit` confirms zero functional overlap:
-- `brief2scope`: Scopes software and agency client briefs into WBS hours, margin tiers, and SOWs.
-- `reconcileai`: Reconciles completed supplier invoices against issued POs and packing slips after purchasing.
-- `vendorintake`: Evaluates SaaS and AI software vendors for GDPR DPA and InfoSec compliance.
-- `rfpforge`: Answers enterprise security questionnaires (SOC2, ISO 27001, GDPR) in vendor Excel sheets using indexed audit vaults.
-- `skupilot`: Enriches e-commerce catalog listings for retail marketplace compliance.
-- `calcVamalANT`: Offline Android personal postal parcel customs duty calculator for Moldova.
+### 1.2 Ecosystem Positioning (0% Overlap)
+Comparison against companion repositories confirms zero functional overlap:
+- [brief2scope](https://github.com/alexandrmotologa/brief2scope): Scopes software and agency client briefs into WBS hours, margin tiers, and SOWs.
+- [reconcileai](https://github.com/alexandrmotologa/reconcileai): Reconciles completed supplier invoices against issued POs and packing slips after purchasing.
+- [vendorintake](https://github.com/alexandrmotologa/vendorintake): Evaluates SaaS and AI software vendors for GDPR DPA and InfoSec compliance.
+- [skupilot](https://github.com/alexandrmotologa/skupilot): Enriches e-commerce catalog listings for retail marketplace compliance.
 - `bompilot` (this project): Automates **pre-PO physical goods Bill of Materials (BOM) quoting and supplier award optimization**. It ingests messy supplier quotes (`PDF/CSV/TXT`), normalizes unit-of-measure (UOM) factors, currency FX, and Incoterms freight/duty adders into apples-to-apples **Landed Cost per Base Unit**, flags lead-time SLA breaches and single-source bottlenecks, solves optimal split-supplier allocations under cost vs. speed weights, and exports buyer-approved PO allocation packs.
 
 ### 1.3 Portfolio, GitHub and LinkedIn Positioning
@@ -61,8 +59,8 @@ An audit of the repositories in `B:\workgit` confirms zero functional overlap:
              v                                                 v
 +-------------------------------+         +-----------------------------+
 |  Supabase Postgres + Outbox   |         |  Buyer Sign-Off & PO Export |
-|  - testeazycode org (isolated |         |  - Lowest-Cost vs Fast vs   |
-|    bompilot_* tables + RLS)   |         |    Resilient Split Award    |
+|  - Isolated bompilot_*        |         |  - Lowest-Cost vs Fast vs   |
+|    tables with RLS enabled    |         |    Resilient Split Award    |
 |  - Rate Limits & Audit Log    |         |  - A4 Award Brief + PO CSV  |
 +-------------------------------+         +-----------------------------+
 ```
@@ -123,13 +121,12 @@ To stand apart visually across the portfolio (never sharing a generic KPI-plus-t
 ### 5.2 Accessibility, UI Standards & Persistence
 - **Product UI:** Clean English-only Industrial/Ops SaaS UI (`EN`), strict `tabular-nums` alignment across landed costs, MOQ multiples, FX rates, and lead times, `white-space: nowrap; flex-shrink: 0` on all buttons, strategy tabs, and Incoterms badges.
 - **Responsive & WCAG 2.1 AA:** Verified across `320px` to `1920px` with zero horizontal overflow; clean mobile stacked cards below `768px`; Escape/backdrop close on modals.
-- **Supabase Persistence:** Isolated `bompilot_*` tables inside `testeazycode` (`testeazycode-apps` / `sudzuehzbxdtnhyhgrxn`) with RLS + per-session workspace scoping and `localStorage` fallback.
-- **Portfolio Integration:** Follow `mtlg-portfolio-sync` at inception (`DEV`) and completion (`LIVE` with real UI screenshots and demo GIF in `mtlg-site` and `mtlglabs-space`, zero logos in carousels).
+- **Supabase Persistence:** Isolated `bompilot_*` tables in Supabase Postgres with RLS + per-session workspace scoping and `localStorage` fallback.
 
 ## 6. Directory Structure
 
 ```text
-B:\workgit\bompilot\
+bompilot/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                         # Procurement Command Center
@@ -173,4 +170,4 @@ B:\workgit\bompilot\
 3. **Phase 3: UI Comparison Matrix, Award Sign-Off & PO Exports (`src/app/`, `src/components/`)**
    - Build all 4 routes with `ActionLoader`, toast notices, cost-component breakdown bars, A4 award brief, and PO CSV export.
 4. **Phase 4: Audit, Accessibility, Media & Deployment**
-   - Pass `vitest run`, `tsc --noEmit`, `eslint .`, `next build`, Playwright 6-viewport audit, `accesslumens` (`0` Critical/Serious), live Vercel deploy, and `mtlg-portfolio-sync`.
+   - Pass `vitest run`, `tsc --noEmit`, `eslint .`, `next build`, Playwright 6-viewport audit, `accesslumens` (`0` Critical/Serious), and live Vercel deploy.

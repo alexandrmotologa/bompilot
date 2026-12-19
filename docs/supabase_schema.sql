@@ -1,5 +1,5 @@
 -- Standalone Supabase migration script for bompilot.
--- Isolated bompilot_* tables inside testeazycode-apps (ref: sudzuehzbxdtnhyhgrxn).
+-- Isolated bompilot_* tables in Supabase Postgres.
 -- Required server env vars:
 --   SUPABASE_URL, SUPABASE_API_KEY, BOMPILOT_SERVER_DB_SECRET
 

@@ -28,13 +28,12 @@ Manufacturing and wholesale buyers receive supplier quotes in incompatible units
 
 ## Ecosystem Positioning (0% Overlap)
 
-`bompilot` handles pre-PO physical Bill of Materials (BOM) quoting and supplier award allocation across `B:\workgit`:
+`bompilot` handles pre-PO physical Bill of Materials (BOM) quoting and supplier award allocation alongside companion repositories:
 
-- `brief2scope`: Agency and software scoping (WBS hours, margin tiers, SOW export).
-- `reconcileai`: Post-PO accounts payable 3-way matching (invoices vs. POs vs. packing slips).
-- `vendorintake`: Pre-purchase SaaS and AI vendor governance (GDPR DPA and InfoSec gates).
-- `rfpforge`: B2B enterprise security questionnaire auto-responder (SOC2, ISO 27001, GDPR).
-- `skupilot`: E-commerce product catalog enrichment for retail marketplaces.
+- [brief2scope](https://github.com/alexandrmotologa/brief2scope): Agency and software scoping (WBS hours, margin tiers, SOW export).
+- [reconcileai](https://github.com/alexandrmotologa/reconcileai): Post-PO accounts payable 3-way matching (invoices vs. POs vs. packing slips).
+- [vendorintake](https://github.com/alexandrmotologa/vendorintake): Pre-purchase SaaS and AI vendor governance (GDPR DPA and InfoSec gates).
+- [skupilot](https://github.com/alexandrmotologa/skupilot): E-commerce product catalog enrichment for retail marketplaces.
 - `bompilot`: Pre-PO physical goods BOM quote normalization, Incoterms landed-cost math, lead-time SLA verification, and 70/30 dual-source award splitting.
 
 ## Core Capabilities

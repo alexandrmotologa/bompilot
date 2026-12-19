@@ -19,7 +19,7 @@
    - `POST /api/webhooks/dispatch` validates webhook targets with strict HTTPS and DNS/IP anti-SSRF checks.
 
 3. **Persistence (`src/lib/storage/`)**
-   - Isolated `bompilot_*` tables inside Supabase (`testeazycode-apps`) protected by RLS and `bompilot_internal.verify_server_secret()`.
+   - Isolated `bompilot_*` tables in Supabase Postgres protected by RLS and `bompilot_internal.verify_server_secret()`.
    - Browser `localStorage` fallback keeps workspaces functional without external database credentials.
 
 4. **UI Routes (`src/app/`)**
